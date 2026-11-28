@@ -1,0 +1,9 @@
+name: Debug Trigger
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Build Debug APK
+        run: echo "Build triggered via MCP"
