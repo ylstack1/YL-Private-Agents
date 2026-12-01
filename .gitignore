@@ -33,10 +33,17 @@ captures/
 /skills/
 graphify-out/
 
+# --- AI memory system (tracked in Git) ---
+# .memory/ files ARE tracked for cross-session continuity
+
 # --- Not part of the published source tree ---
 docs/*
 !docs/configuration/
 !docs/harness.schema.json
+!docs/superpowers/specs/**/
+!docs/desktop-expansion-plan/
+docs/desktop-expansion-old/
+!docs/architecture/
 screenshots/
 mock-server.js
 README.full.md
@@ -65,3 +72,9 @@ id_ed25519
 # --- Backend dependencies / local logs ---
 node_modules/
 *.log
+
+# --- Temporary research clones ---
+.tmp/
+
+# --- Rust build outputs ---
+mare-fork/target/

@@ -1,0 +1,23 @@
+@@ after: <start>
+-You are a coding agent running in mare.
++<early>
++EARLY
++</early>
+@@ after: 
++<persona>
++MY PERSONA
++</persona>
++
++<addendum>
++USER APPEND
++</addendum>
++
++<custom>
++USER SECTION {{x}}
++</custom>
++
+@@ after: 
+-<cwd>
+-<CWD>
+-</cwd>
+-
