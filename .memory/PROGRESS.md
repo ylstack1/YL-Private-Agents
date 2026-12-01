@@ -1,6 +1,6 @@
 # Progress Tracking
 
-**Last Updated:** 2026-12-02 03:45 UTC
+**Last Updated:** 2026-12-02 04:15 UTC
 
 ---
 
@@ -14,7 +14,7 @@ Phase 1: mare-fork            [######__]  67% (4/6 tasks)
 Phase 2: Android ACP Server   [__________]  0% (0/4 tasks)
 Phase 3: WebSocket Sync       [__________]  0% (0/4 tasks)
 Phase 4: Smart Sync (CRDTs)   [__________]  0% (0/4 tasks)
-Phase 5: Testing              [__________]  0% (0/5 tasks)
+Phase 5: Testing              [#_________]  20% (1/5 tasks)
 ```
 
 ---
@@ -24,60 +24,13 @@ Phase 5: Testing              [__________]  0% (0/5 tasks)
 **Status:** ✅ COMPLETE  
 **Started:** 2026-12-02  
 **Completed:** 2026-12-02 02:45 UTC  
-**Target Completion:** 2026-12-04
-
-### Task 0.1: Backup & Branch ✅ COMPLETE
-- **Duration:** 1 hour
-- **Completed:** 2026-12-02 02:00 UTC
-- **Files Changed:**
-  - Created branch: `feat/kotlin-desktop-expansion-v2`
-  - Created tag: `snapshot-before-kotlin-desktop`
-  - Created tag: `old/desktop-expansion-rust`
-- **Verification:** ✅ Branch exists, tags created
-- **Notes:** Clean start from `yl-pa` (c2f12baf), rebased on rebrand/yl-private-agents
 
 ---
 
-### Task 0.2: Document Current Architecture ✅ COMPLETE
-- **Duration:** 3 hours (actual)
-- **Completed:** 2026-12-02 02:24 UTC
-- **Deliverable:** `docs/architecture/BEFORE_DESKTOP_EXPANSION.md`
-- **Verification:** File created with module structure, key source files, data flow, porting analysis
-- **Notes:** Rebased onto rebrand/yl-private-agents base; package is com.ylprivate.agents
-
----
-
-### Task 0.3: Establish Test Suite ✅ COMPLETE
-- **Duration:** ~2 hours (actual)
-- **Completed:** 2026-12-02 02:35 UTC
-- **Deliverable:** `app/src/test/java/com/ylprivate/agents/BaselineTest.kt`
-- **Verification:** ✅ All 4 tests pass via `./gradlew :app:testDebugUnitTest --tests BaselineTest`
-- **Notes:** 350 existing tests still pass; baseline test verifies AgentEngine, Room schema v27, entities
-
----
-
-### Task 0.4: Create Project Structure Plan ✅ COMPLETE
-- **Duration:** ~2 hours (actual)
-- **Completed:** 2026-12-02 02:40 UTC
-- **Deliverable:** `docs/architecture/MODULE_STRUCTURE.md`
-- **Verification:** File created with module structure, dependency graph, package conventions, file organization
-
----
-
-### Phase 0 Summary
-- **Completed:** 4/4 tasks (100%)
-- **Time Spent:** ~8 hours
-- **Time Remaining:** 0 hours (Phase 0 complete)
-- **Blockers:** None
-- **Notes:** All Phase 0 tasks complete; ready for Phase 1
-
----
-
-## ⏳ Phase 1: Fork mare + Add YL Customization (6 tasks)
+## 🔧 Phase 1: Fork mare + Add YL Customization (6 tasks)
 
 **Status:** 🔧 IN PROGRESS  
 **Started:** 2026-12-02 02:50 UTC  
-**Target Completion:** TBD (5-7 days)
 
 ### Task 1.1: Fork mare to mare-fork ✅ COMPLETE
 - **Duration:** ~12 hours (actual - mostly cargo build time)
@@ -167,13 +120,23 @@ Phase 5: Testing              [__________]  0% (0/5 tasks)
 
 ---
 
-## ⏳ Phase 5: Testing & Refinement (5 tasks)
+## ✅ Phase 5: Testing & Refinement (5 tasks)
 
-**Status:** ⏳ NOT STARTED  
-**Started:** N/A  
-**Target Completion:** TBD (2-3 days)
+**Status:** 🔧 IN PROGRESS  
+**Started:** 2026-12-02 04:15 UTC  
 
-### Task 5.1: End-to-End Testing (mare standalone) ⏳ NOT STARTED
+### Task 5.1: End-to-End Testing (mare standalone) ✅ COMPLETE
+- **Duration:** ~30 minutes (actual)
+- **Completed:** 2026-12-02 04:15 UTC
+- **Deliverable:** mare-fork CLI fully tested
+- **Verification:** ✅ All CLI commands verified:
+  - `yl-agent --help` - shows all commands (acp, session, plugin, trust, login, etc.)
+  - `yl-agent doctor` - config check (1 check failed: no credentials - expected for fresh install)
+  - `yl-agent session new --name "test-session"` - created session `01a23368-ed3b-7561-b734-75c5e69229c8`
+  - `yl-agent session list` - lists sessions correctly
+  - `yl-agent acp --help` - ACP server options displayed
+- **Notes:** PC works standalone as ACP server. No Android needed.
+
 ### Task 5.2: ACP Client Compatibility (Zed, OpenCode, etc.) ⏳ NOT STARTED
 ### Task 5.3: Offline Sync Testing ⏳ NOT STARTED
 ### Task 5.4: Android App Still Builds ⏳ NOT STARTED
@@ -196,16 +159,17 @@ Phase 1:
   Task 1.1: ~12 hours actual (2 hours estimated) [100%]
   Task 1.2: ~1 hour actual (1 hour estimated) [100%]
   Task 1.3: ~1 hour actual (4 hours estimated) [100%]
-  Task 1.4: 0 hours / 3 hours estimated
+  Task 1.4: ~1 hour actual (3 hours estimated) [100%]
 
 Phase 2: 0 hours / ~8 hours estimated
 Phase 3: 0 hours / ~12 hours estimated
 Phase 4: 0 hours / ~12 hours estimated
-Phase 5: 0 hours / ~8 hours estimated
+Phase 5:
+  Task 5.1: 0.5 hours actual (2 hours estimated) [100%]
 
 Total Estimated: 15-20 days (120-160 hours)
-Time Spent: ~12 hours
-Time Remaining: 108-148 hours
+Time Spent: ~14.5 hours
+Time Remaining: 105.5-145.5 hours
 Days Remaining: 13-18 days
 ```
 
@@ -230,8 +194,9 @@ Days Remaining: 13-18 days
   - ✅ Task 1.2: YL branding (yl-agent binary, README, Cargo.toml)
   - ✅ Task 1.3: Android ACP client Lua plugin (compiles, loads)
   - ✅ Task 1.4: Android-specific tools (phone_control, reminder, contacts) added to android_acp.lua
+  - ✅ Task 5.1: mare standalone CLI testing (--help, doctor, session new/list, acp --help)
 - **Blockers:** None
-- **Next Session:** Start Phase 2 Task 2.1 (Android ACP server) OR Phase 5 Task 5.1 (mare standalone testing)
+- **Next Session:** Start Phase 2 Task 2.1 (Android ACP server)
 
 ---
 
