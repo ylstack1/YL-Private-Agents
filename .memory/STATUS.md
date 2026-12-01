@@ -2,10 +2,12 @@
 
 **Purpose:** Track project state, progress, and context for AI agents across sessions and machines
 
-**Last Updated:** 2026-12-02 02:24 UTC  
+**Last Updated:** 2026-12-02 02:45 UTC  
 **Current Branch:** feat/kotlin-desktop-expansion-v2  
-**Current Phase:** Phase 0 - Preparation (✅ Complete) — Ready for Phase 1  
-**Base:** rebrand/yl-private-agents (c3aeb172 = c2f12baf + 4 rebrand commits)
+**Current Phase:** Phase 1 - Fork mare (Rust)  
+**Base:** rebrand/yl-private-agents (c3aeb172 = c2f12baf + 4 rebrand commits)  
+**Architecture:** Android (Kotlin JVM) + Desktop (mare fork, Rust + Lua)  
+**Sync:** WebSocket between Android ACP server and mare ACP client
 
 ---
 
@@ -48,17 +50,23 @@ YL-Private-Agents/
 │  ├─ PROGRESS.md               ← Detailed progress tracking
 │  ├─ DECISIONS.md              ← Architecture decisions log
 │  └─ BLOCKERS.md               ← Known issues and blockers
-├─ app/                         ← Android app (Kotlin + Compose)
-│  ├─ src/main/java/.../agent/
-│  │  └─ AgentEngine.kt         (2,863 lines - TO PORT)
-│  ├─ src/main/java/.../tools/  (62 tools - TO PORT)
-│  └─ src/main/java/.../llm/    (26 providers - TO PORT)
-├─ engine-core/                 ← NOT CREATED YET (Phase 1)
-├─ desktop-jvm/                 ← NOT CREATED YET (Phase 2)
-└─ docs/desktop-expansion-plan/ ← Implementation plan (created)
+├─ app/                         ← Android app (Kotlin + Compose) — UNCHANGED
+│  ├─ src/main/java/com/ylprivate/agents/
+│  └─ src/test/java/com/ylprivate/agents/BaselineTest.kt (4 tests pass)
+├─ mare-fork/                   ← NEW: Fork of signalridge/mare (Rust + Lua)
+│  ├─ crates/mare-cli/          ← Binary entry point
+│  ├─ crates/mare-kernel/       ← Plugin kernel
+│  ├─ crates/mare-plugin/       ← Lua runtime + built-in plugins
+│  ├─ crates/mare-host/         ← Host + frontends (TUI, RPC, ACP)
+│  ├─ crates/mare-tui/          ← Terminal UI (ratatui)
+│  └─ crates/mare-protocol/     ← RPC protocol 3.1 + ACP
+├─ desktop-sync/                ← NEW: Sync layer (WebSocket + CRDTs)
+│  ├─ android-acp-server.kt     ← Android ACP server (WebSocket)
+│  └─ sync-coordinator.kt       ← CRDT merge + vector clocks
+└─ docs/desktop-expansion-plan/ ← Implementation plan (updated for mare)
    ├─ README.md                 (9.2 KB)
-   ├─ IMPLEMENTATION_PLAN.md    (35.8 KB)
-   ├─ SMART_SYNC_ARCHITECTURE.md (22.7 KB)
+   ├─ IMPLEMENTATION_PLAN.md    (35.8 KB - needs update for mare)
+   ├─ SMART_SYNC_ARCHITECTURE.md (22.7 KB - needs update for mare)
    └─ MARE_REVIEW_REPORT.md     (12.9 KB)
 ```
 
@@ -66,22 +74,22 @@ YL-Private-Agents/
 
 ## 📋 Key Files Reference
 
-### Android Agent Files (Source for Porting)
+### Android Agent Files (Source for ACP Server)
 ```
-app/src/main/java/com/androidharness/app/agent/AgentEngine.kt
+app/src/main/java/com/ylprivate/agents/agent/AgentEngine.kt
   Lines: 2,863
-  Purpose: Main agent loop
-  Status: NOT PORTED (will port in Phase 1)
+  Purpose: Main agent loop — will expose as ACP server over WebSocket
+  Status: UNCHANGED (Android app not modified)
 
-app/src/main/java/com/androidharness/app/tools/ToolRegistry.kt
-  Lines: ~500
-  Purpose: Tool registration
-  Status: NOT PORTED (will port in Phase 1)
+app/src/main/java/com/ylprivate/agents/tools/ToolRegistry.kt
+  Lines: ~69 files
+  Purpose: Tool registration — Android-specific tools exposed via ACP
+  Status: UNCHANGED
 
-app/src/main/java/com/androidharness/app/llm/Llm.kt
-  Lines: ~300
-  Purpose: LLM provider interface
-  Status: NOT PORTED (will port in Phase 1)
+app/src/main/java/com/ylprivate/agents/llm/Llm.kt
+  Lines: ~36 files
+  Purpose: LLM provider interface — same providers as mare
+  Status: UNCHANGED
 ```
 
 ### Plan Documents

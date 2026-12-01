@@ -1,6 +1,6 @@
 # Known Blockers & Issues
 
-**Last Updated:** 2026-12-02 02:09 UTC
+**Last Updated:** 2026-12-02 02:45 UTC
 
 ---
 
@@ -8,114 +8,141 @@
 
 **Status:** ✅ None
 
-Currently no blockers preventing progress on Phase 0.
+Currently no blockers preventing progress on Phase 1 (mare fork).
 
 ---
 
 ## ⚠️ Potential Issues
 
-### Issue 1: Android `:app` Has Android Dependencies in Agent Code
+### Issue 1: Two Different Languages (Kotlin JVM Android ≠ Rust/Lua Desktop)
 **Severity:** Medium  
 **Discovered:** 2026-12-02  
-**Phase:** Phase 1 (Porting AgentEngine)
+**Phase:** Phase 1 (Fork mare)
 
 **Description:**
-`AgentEngine.kt` currently depends on:
-- `android.content.Context`
-- Android-specific managers (LinuxEnvironmentManager uses Termux)
-- CheckpointStore, ImageStore (Android-specific implementations)
+Android app is Kotlin JVM, Desktop is mare (Rust + Lua). They are different codebases with different agent implementations.
 
 **Impact:**
-- Cannot directly port `AgentEngine.kt` to `:engine-core` (pure JVM)
-- Must extract Android dependencies to `PlatformAdapter`
+- "Same brain" achieved via ACP sync protocol, not shared code
+- Android tools and mare tools are separate implementations
+- Session data format differs (Room SQLite vs mare JSONL)
 
 **Workaround:**
-1. Create `PlatformAdapter` interface (Phase 1 Task 1.2)
-2. Replace Android-specific constructor params with `PlatformAdapter`
-3. Android implements `AndroidPlatform : PlatformAdapter`
-4. Desktop implements `DesktopPlatform : PlatformAdapter`
+1. Android exposes ACP server over WebSocket (port 8765)
+2. mare connects as ACP client to Android
+3. CRDTs + vector clocks sync session data between both
+4. Android-specific tools (phone, reminders) exposed via ACP → mare can call them
 
-**Status:** ⏳ Planned mitigation (documented in IMPLEMENTATION_PLAN.md Task 1.4)
+**Status:** ⏳ Planned mitigation (documented in DECISIONS.md Decision 6)
 
 **References:**
-- Source: `app/src/main/java/com/androidharness/app/agent/AgentEngine.kt` lines 251-276
-- Plan: `docs/desktop-expansion-plan/IMPLEMENTATION_PLAN.md` Task 1.4 Step 4
+- Decision: `.memory/DECISIONS.md` Decision 6
+- Architecture: `docs/desktop-expansion-plan/SMART_SYNC_ARCHITECTURE.md`
 
 ---
 
-### Issue 2: Room Schema v27 Must Be Mirrored in JDBC
+### Issue 2: Room Schema v27 ↔ mare JSONL Session Format
 **Severity:** Medium  
 **Discovered:** 2026-12-02  
-**Phase:** Phase 2 (Desktop Database)
+**Phase:** Phase 3 (WebSocket Sync)
 
 **Description:**
-Android uses Room ORM (schema v27). Desktop uses JDBC SQLite. Schema must stay in sync.
+Android uses Room ORM (schema v27, SQLite). mare uses JSONL session files. Need conversion layer for session sync.
 
 **Impact:**
+- Session migration between Android and Desktop requires format conversion
 - Schema drift causes sync failures
-- Manual DDL maintenance (no auto-migration)
+- Need to map Room entities to mare session records
 
 **Workaround:**
-1. Copy Room DDL to `DesktopDatabase.kt`
-2. Add schema parity test (compare Room schema vs JDBC schema)
-3. Version both with same number (v27)
-4. Add migration tests
+1. Define canonical session schema (shared between Android and mare)
+2. Android exports sessions to JSONL (mare format)
+3. mare imports JSONL sessions
+4. CRDT merge resolves conflicts
+5. Add schema parity test
 
-**Status:** ⏳ Planned mitigation (documented in IMPLEMENTATION_PLAN.md Phase 2)
+**Status:** ⏳ Planned mitigation (Phase 3 Task 3.2)
 
 **References:**
-- Android schema: `app/src/main/java/com/androidharness/app/data/db/AppDatabase.kt`
-- Plan: `docs/desktop-expansion-plan/IMPLEMENTATION_PLAN.md` Phase 2 Task 2.3
+- Android schema: `app/src/main/java/com/ylprivate/agents/data/db/AppDatabase.kt`
+- mare sessions: `mare-fork/crates/mare-store/`
+- Plan: `docs/desktop-expansion-plan/SMART_SYNC_ARCHITECTURE.md`
 
 ---
 
-### Issue 3: Lanterna TUI May Not Be as Polished as mare
+### Issue 3: mare Rust Toolchain (1.100.0 Required)
 **Severity:** Low  
 **Discovered:** 2026-12-02  
-**Phase:** Phase 2 (Desktop TUI)
+**Phase:** Phase 1 (Fork mare)
 
 **Description:**
-Lanterna is a Java TUI library (not as modern as Rust ratatui used by mare).
+mare requires Rust 1.100.0 (bleeding edge, not yet stable as of late 2026).
 
 **Impact:**
-- Desktop TUI may look less polished than mare's TUI
-- Java-style API (not Kotlin-idiomatic)
+- May need to wait for stable release or patch mare for older Rust
+- Build may fail on older toolchains
 
 **Workaround:**
-- Acceptable tradeoff (Lanterna works with Kotlin JVM)
-- Can wrap Lanterna with Kotlin DSL if needed
-- Focus on functionality over polish initially
+1. Install Rust 1.100.0 via rustup
+2. Or patch mare Cargo.toml to support Rust 1.83.0+
+3. Test on Windows/macOS/Linux
 
-**Status:** ✅ Accepted tradeoff (see DECISIONS.md Decision 3)
+**Status:** ⏳ Planned mitigation (Phase 1 Task 1.1)
 
 **References:**
-- Decision: `.memory/DECISIONS.md` Decision 3
-- Library: https://github.com/mabe02/lanterna
+- mare Cargo.toml: `rust-version = "1.100.0"`
+- Rust toolchain: https://rustup.rs/
 
 ---
 
-### Issue 4: Desktop Needs JVM Runtime (~150 MB)
+### Issue 4: mare Lua Plugin System Complexity
 **Severity:** Low  
 **Discovered:** 2026-12-02  
-**Phase:** Phase 2 (Desktop Deployment)
+**Phase:** Phase 1 (Add YL Customization)
 
 **Description:**
-Desktop requires JVM runtime (~150 MB). Not a "native" binary like Rust.
+mare uses Lua 5.5 plugins via mlua. Adding YL-specific tools requires Lua programming knowledge.
 
 **Impact:**
-- Larger download size
-- Requires JVM installation
+- Learning curve for Lua plugin development
+- Debugging Lua plugins is harder than Rust
 
 **Workaround:**
-- Bundle JDK with installer (jlink for minimal JRE)
-- Or require user to install JDK 17+
-- Acceptable tradeoff for "same brain" architecture
+1. Start with mare's built-in plugins (read_file, write_file, bash, etc.)
+2. Add YL-specific tools as Lua plugins incrementally
+3. Use mare's `/reload` for hot-reload testing
 
-**Status:** ✅ Accepted tradeoff (see DECISIONS.md Decision 1)
+**Status:** ⏳ Planned mitigation (Phase 1 Task 1.4)
 
 **References:**
-- Decision: `.memory/DECISIONS.md` Decision 1
-- jlink: https://docs.oracle.com/en/java/javase/17/docs/specs/man/jlink.html
+- mare Lua API: `docs/en/extend/lua-api.md`
+- mare plugins: `crates/mare-plugin/preset/plugins/`
+
+---
+
+### Issue 5: Android App Must Stay Buildable
+**Severity:** High  
+**Discovered:** 2026-12-02  
+**Phase:** All phases
+
+**Description:**
+Android `:app` must continue building at all times. No refactoring of Android agent logic (stays as-is).
+
+**Impact:**
+- Cannot port Android AgentEngine to mare
+- Android stays as Kotlin JVM with ACP server added
+- Desktop mare is separate codebase
+
+**Workaround:**
+1. Add ACP server to Android `:app` (new module, doesn't break existing)
+2. Keep Android AgentEngine unchanged
+3. Verify `./gradlew :app:assembleDebug` after each change
+
+**Status:** ✅ Accepted constraint (see AGENTS.md Rule 1)
+
+**References:**
+- AGENTS.md Rule 1: Never break `:app`
+- AGENTS.md Rule 6: One feature per commit
 
 ---
 
@@ -184,12 +211,12 @@ When adding a new issue, use this template:
 
 ```
 Active Blockers:    0
-Potential Issues:   4
+Potential Issues:   5
 Resolved Issues:    0
 
 By Severity:
   Critical: 0
-  High:     0
+  High:     1
   Medium:   2
   Low:      2
 ```

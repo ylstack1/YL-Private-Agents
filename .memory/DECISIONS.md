@@ -379,11 +379,97 @@ class DesktopDatabase(val path: File) {
 
 | # | Decision | Date | Status | Rationale |
 |---|----------|------|--------|-----------|
-| 1 | Shared Kotlin JVM Engine | 2026-12-02 | ✅ Accepted | Only option for "same brain" |
+| 1 | Shared Kotlin JVM Engine | 2026-12-02 | ❌ SUPERSEDED | Replaced by Decision 6 |
 | 2 | CRDTs + Vector Clocks | 2026-12-02 | ✅ Accepted | Offline-first, conflict-free |
-| 3 | Lanterna TUI | 2026-12-02 | ✅ Accepted | Works with Kotlin JVM |
+| 3 | Lanterna TUI | 2026-12-02 | ❌ SUPERSEDED | Replaced by mare TUI (ratatui) |
 | 4 | WebSocket + File Sync | 2026-12-02 | ✅ Accepted | Real-time + offline |
-| 5 | JDBC SQLite | 2026-12-02 | ✅ Accepted | Pure JVM, schema parity |
+| 5 | JDBC SQLite | 2026-12-02 | ❌ SUPERSEDED | Replaced by mare JSONL + ACP |
+| 6 | Fork mare (Rust + Lua) for Desktop | 2026-12-02 | ✅ Accepted | Faster, complete ACP/TUI/RPC, "same brain" via ACP sync |
+
+---
+
+### Decision 6: Fork mare (Rust + Lua) for Desktop Agent
+
+**Date:** 2026-12-02  
+**Status:** ✅ Accepted  
+**Decider:** Project Team (user request)
+
+### Context
+User requested using mare's Rust codebase instead of Kotlin JVM for the desktop agent. mare is a complete, production-ready agent harness with TUI, ACP, RPC, Lua plugins, and OS sandboxing already implemented.
+
+### Options Considered
+
+#### Option A: Shared Kotlin JVM Engine (Previous Decision 1)
+- **Pros:** TRUE same brain (identical Kotlin code)
+- **Cons:** 3 weeks implementation, need to build TUI from scratch, no existing ACP/TUI/RPC
+- **Status:** ❌ SUPERSEDED by Decision 6
+
+#### Option B: Fork mare (Rust + Lua) ✅ CHOSEN
+- **Pros:**
+  - ✅ Complete TUI (ratatui), ACP, RPC already implemented
+  - ✅ Lua plugin system (hot-reloadable)
+  - ✅ OS sandboxing (bubblewrap/Landlock/Seatbelt)
+  - ✅ 250 commits, production-tested
+  - ✅ ~1-2 weeks to fork + customize vs 3 weeks for Kotlin JVM
+  - ✅ ACP client built-in (`mare acp`)
+- **Cons:**
+  - ⚠️ Two different languages (Android Kotlin JVM ≠ Desktop Rust/Lua)
+  - ⚠️ "Same brain" achieved via ACP sync protocol, not shared code
+  - ⚠️ Room (Android) ↔ JSONL (mare) conversion needed
+  - ⚠️ Kotlin ↔ Rust FFI not needed (ACP over WebSocket instead)
+
+### Decision
+**Chosen: Option B (Fork mare + Android ACP Server)**
+
+### Rationale
+1. **Faster time to market:** mare is 90% complete (TUI, ACP, RPC, sessions, sandboxing)
+2. **ACP is the "same brain":** Android exposes ACP server, mare connects as ACP client — both speak the same protocol
+3. **Less porting:** No need to port Android AgentEngine to Rust/Lua; Android stays as-is
+4. **mare is powerful:** Can be customized via Lua plugins for YL-specific tools
+5. **User preference:** User explicitly requested using mare code
+
+### Implementation Strategy
+```
+Android (:app, Kotlin JVM)          Desktop (mare fork, Rust + Lua)
+   ↓                                     ↓
+ACP Server (WebSocket:8765)      ACP Client (mare acp)
+Room DB (v27, SQLite)              mare JSONL sessions
+Android tools (phone, reminders)   mare tools (read_file, bash, etc.)
+                                   → forwarded to Android via ACP
+```
+
+**Same brain achieved through:**
+- ACP protocol (both speak JSON-RPC 2.0 over WebSocket)
+- Shared session data (synced via CRDTs + vector clocks)
+- Same LLM providers (both connect to OpenAI/Anthropic/Gemini)
+- Android tools exposed via ACP → mare can call them
+
+### Consequences
+- ✅ Desktop gets complete TUI, ACP, RPC immediately
+- ✅ Android stays unchanged (no refactoring needed)
+- ✅ Faster implementation (~1-2 weeks vs 3 weeks)
+- ⚠️ Two codebases (Kotlin JVM + Rust/Lua) to maintain
+- ⚠️ "Same brain" via protocol sync, not shared code
+- ⚠️ Room ↔ JSONL conversion needed for session sync
+
+### References
+- mare repo: https://github.com/signalridge/mare
+- mare ACP docs: docs/en/integrate/acp.md
+- mare review: `docs/desktop-expansion-plan/MARE_REVIEW_REPORT.md`
+- Sync architecture: `docs/desktop-expansion-plan/SMART_SYNC_ARCHITECTURE.md`
+
+---
+
+## Decision Summary Table
+
+| # | Decision | Date | Status | Rationale |
+|---|----------|------|--------|-----------|
+| 1 | Shared Kotlin JVM Engine | 2026-12-02 | ❌ SUPERSEDED | Replaced by Decision 6 |
+| 2 | CRDTs + Vector Clocks | 2026-12-02 | ✅ Accepted | Offline-first, conflict-free |
+| 3 | Lanterna TUI | 2026-12-02 | ❌ SUPERSEDED | Replaced by mare TUI (ratatui) |
+| 4 | WebSocket + File Sync | 2026-12-02 | ✅ Accepted | Real-time + offline |
+| 5 | JDBC SQLite | 2026-12-02 | ❌ SUPERSEDED | Replaced by mare JSONL + ACP |
+| 6 | Fork mare (Rust + Lua) for Desktop | 2026-12-02 | ✅ Accepted | Faster, complete ACP/TUI/RPC, "same brain" via ACP sync |
 
 ---
 
