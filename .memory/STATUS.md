@@ -4,7 +4,7 @@
 
 **Last Updated:** 2026-12-02 03:45 UTC  
 **Current Branch:** feat/kotlin-desktop-expansion-v2  
-**Current Phase:** Phase 1 - Fork mare (Rust + Lua) — Task 1.3 complete, Task 1.4 next  
+**Current Phase:** Phase 1 - Fork mare (Rust + Lua) — Task 1.4 complete, Task 2.1 next (optional)  
 **Base:** rebrand/yl-private-agents (c3aeb172 = c2f12baf + 4 rebrand commits)
 
 ## 🏗️ Architecture (Corrected per user feedback)

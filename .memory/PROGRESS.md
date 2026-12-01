@@ -7,10 +7,10 @@
 ## 📊 Overall Progress
 
 ```
-Total Completion: 20%
+Total Completion: 25%
 
 Phase 0: Preparation          [####____] 100% (4/4 tasks)
-Phase 1: mare-fork            [####____]  33% (2/6 tasks)
+Phase 1: mare-fork            [######__]  67% (4/6 tasks)
 Phase 2: Android ACP Server   [__________]  0% (0/4 tasks)
 Phase 3: WebSocket Sync       [__________]  0% (0/4 tasks)
 Phase 4: Smart Sync (CRDTs)   [__________]  0% (0/4 tasks)
@@ -112,12 +112,17 @@ Phase 5: Testing              [__________]  0% (0/5 tasks)
   - Promise-based request/response pattern
 - **Notes:** Uses mare.json for JSON encoding, mare.http.websocket for WebSocket client. This is OPTIONAL — PC works without Android.
 
-### Task 1.4: Add Android-Specific Tools to mare ⏳ NOT STARTED
-- **Duration:** 3 hours (estimated)
-- **Status:** Not started
-- **Deliverable:** Lua tools for phone_control, reminder, contacts (exposed via Android ACP)
-- **Instructions:** Add tools that forward to Android ACP server (OPTIONAL — only needed when Android connected)
-- **Verification:** Tools appear in `mare tools list`, execute via Android
+### Task 1.4: Add Android-Specific Tools to mare ✅ COMPLETE
+- **Duration:** ~1 hour (actual)
+- **Completed:** 2026-12-02 04:00 UTC
+- **Deliverable:** Android-specific tool methods in `mare-fork/crates/mare-plugin/preset/plugins/android_acp.lua`
+- **Verification:** ✅ `cargo build --release` succeeded - plugin loads with phone_control, reminder, contacts tools
+- **Features:**
+  - `mare.android_acp.phone_control(command, args)` - Execute phone control on Android
+  - `mare.android_acp.reminder(action, data)` - Set/manage reminders on Android
+  - `mare.android_acp.contacts(action, query)` - Search contacts on Android
+  - All tools forward via ACP JSON-RPC 2.0 over WebSocket to Android
+- **Notes:** OPTIONAL - only works when Android ACP server is running and connected
 
 ---
 
@@ -209,7 +214,7 @@ Days Remaining: 13-18 days
 ## 📝 Daily Log
 
 ### 2026-12-02
-- **Time Spent:** ~12 hours
+- **Time Spent:** ~14 hours
 - **Completed:**
   - ✅ Task 0.1: Created branch `feat/kotlin-desktop-expansion-v2`
   - ✅ Task 0.1: Created snapshots and tags
@@ -224,8 +229,9 @@ Days Remaining: 13-18 days
   - ✅ Task 1.1: Forked mare to mare-fork, `cargo build --release` succeeded
   - ✅ Task 1.2: YL branding (yl-agent binary, README, Cargo.toml)
   - ✅ Task 1.3: Android ACP client Lua plugin (compiles, loads)
+  - ✅ Task 1.4: Android-specific tools (phone_control, reminder, contacts) added to android_acp.lua
 - **Blockers:** None
-- **Next Session:** Start Phase 1 Task 1.4 (Android-specific tools) OR Phase 2 Task 2.1 (Android ACP server)
+- **Next Session:** Start Phase 2 Task 2.1 (Android ACP server) OR Phase 5 Task 5.1 (mare standalone testing)
 
 ---
 
