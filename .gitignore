@@ -33,6 +33,9 @@ captures/
 /skills/
 graphify-out/
 
+# --- AI memory system (tracked in Git) ---
+# .memory/ files ARE tracked for cross-session continuity
+
 # --- Not part of the published source tree ---
 docs/*
 !docs/configuration/
